@@ -516,3 +516,15 @@
 .tb-entrada h2 {
   color: var(--tb-texto);
 }
+
+.tb-volver {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: var(--tb-acento);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tb-volver:hover {
+  text-decoration: underline;
+}

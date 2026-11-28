@@ -183,6 +183,13 @@
     padding-bottom: var(--alto-nav-movil);
   }
 
+  /* backdrop-filter vuelve al encabezado el contenedor de los position: fixed y la
+     barra de navegación quedaba encima del encabezado en vez de abajo de la pantalla. */
+  .encabezado {
+    backdrop-filter: none;
+    background: var(--color-fondo);
+  }
+
   .nav {
     position: fixed;
     inset: auto 0 0 0;
@@ -235,6 +242,69 @@
   }
 }
 
+/* ---------- Botón de cuenta (encabezado) ---------- */
+
+.boton-cuenta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: 44px;
+  padding: var(--esp-1) var(--esp-4) var(--esp-1) var(--esp-2);
+  border-radius: var(--radio-pastilla);
+  background: var(--color-primario);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: var(--texto-s);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background var(--transicion);
+}
+
+.boton-cuenta:hover {
+  background: var(--color-primario-fuerte);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.boton-cuenta[aria-current='page'] {
+  box-shadow: 0 0 0 3px var(--color-primario-suave);
+}
+
+.boton-cuenta__avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--color-primario-fuerte);
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-s);
+}
+
+@media (max-width: 63.99rem) {
+  .boton-cuenta {
+    padding: var(--esp-1) var(--esp-3);
+  }
+}
+
+@media (max-width: 30rem) {
+  .boton-cuenta {
+    padding: var(--esp-1);
+    min-width: 44px;
+    justify-content: center;
+  }
+
+  .boton-cuenta__texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
 /* ---------- Pie ---------- */
 
 .pie {
@@ -260,6 +330,74 @@
   display: inline-flex;
   align-items: center;
   min-height: 24px;
+}
+
+.pie__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  width: 100%;
+}
+
+.pie a.pie__boton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: 44px;
+  padding: var(--esp-2) var(--esp-4);
+  border: 1px solid var(--color-borde-control);
+  border-radius: var(--radio-pastilla);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font-weight: 600;
+  font-size: var(--texto-s);
+  text-decoration: none;
+}
+
+.pie a.pie__boton:hover {
+  border-color: var(--color-primario);
+  color: var(--color-primario-fuerte);
+}
+
+.pie a.pie__boton--secretaria {
+  border-color: var(--color-primario);
+  color: var(--color-primario-fuerte);
+}
+
+/* ---------- Tarjeta de acceso a la Secretaría (Mi cuenta) ---------- */
+
+a.tarjeta-secretaria {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-4);
+  margin-top: var(--esp-5);
+  color: var(--color-texto);
+  text-decoration: none;
+  border-left: 4px solid var(--color-primario);
+  transition: border-color var(--transicion), box-shadow var(--transicion);
+}
+
+a.tarjeta-secretaria:hover {
+  border-color: var(--color-primario);
+  text-decoration: none;
+}
+
+.tarjeta-secretaria__icono {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  color: var(--color-primario);
+}
+
+.tarjeta-secretaria__titulo {
+  display: block;
+  font-weight: 600;
+}
+
+.tarjeta-secretaria__accion {
+  display: block;
+  color: var(--color-primario-fuerte);
+  font-weight: 700;
 }
 
 /* ---------- Encabezado de página ---------- */

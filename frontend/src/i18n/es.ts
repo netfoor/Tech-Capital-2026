@@ -34,6 +34,9 @@ export const es = {
     lectura: 'Lectura',
     secretaria: 'Acceso Secretaría',
     cuenta: 'Mi cuenta',
+    entrar: 'Entrar',
+    secretariaAyuda: '¿Trabajas en la Secretaría de Turismo?',
+    secretariaIr: 'Ir al tablero institucional',
   },
   lectura: {
     titulo: 'Ajustes de lectura',

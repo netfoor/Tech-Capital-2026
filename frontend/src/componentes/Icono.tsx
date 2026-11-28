@@ -84,6 +84,12 @@ const TRAZOS = {
       <path d="m9 21 2.5-6.5L14 17v4M8.5 12l2-4.5 3.5 1.5 2 3.5M10.5 7.5 13 14" />
     </>
   ),
+  persona: (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" />
+    </>
+  ),
   candado: (
     <>
       <rect x="5" y="10.5" width="14" height="10" rx="2" />

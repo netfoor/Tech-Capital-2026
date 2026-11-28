@@ -17,7 +17,7 @@ const NAVEGACION: { ruta: string; clave: 'descubrir' | 'miMapa' | 'planear' | 'r
 /** Marco de la PWA del visitante: banda sintética, encabezado, navegación, contenido y pie. */
 export function Marco() {
   const t = useTextos()
-  const { preferencias } = useAlmacen()
+  const { preferencias, sesion } = useAlmacen()
   const { pathname } = useLocation()
   const principal = useRef<HTMLElement>(null)
   const primeraVez = useRef(true)
@@ -74,6 +74,16 @@ export function Marco() {
             </span>
             <span className="boton-lectura__texto">{t.lectura.lenguajeClaro}</span>
           </button>
+          <NavLink to="/cuenta" className="boton-cuenta" aria-label={sesion ? `${t.nav.cuenta}: ${sesion.usuario.correo}` : t.nav.entrar}>
+            {sesion ? (
+              <span className="boton-cuenta__avatar" aria-hidden="true">
+                {sesion.usuario.correo.charAt(0).toUpperCase()}
+              </span>
+            ) : (
+              <Icono nombre="persona" className="nav__icono" />
+            )}
+            <span className="boton-cuenta__texto">{sesion ? t.nav.cuenta : t.nav.entrar}</span>
+          </NavLink>
         </div>
       </header>
       <main id="contenido" className="contenido" ref={principal} tabIndex={-1}>
@@ -87,9 +97,16 @@ export function Marco() {
           <p>{t.pie.privacidad}</p>
           <p>{t.pie.datos}</p>
           {esIOS() && !enModoApp() && <p>{t.pwa.instalarIOS}</p>}
-          <p>
-            <Link to="/cuenta">{t.nav.cuenta}</Link> · <Link to="/admin">{t.nav.secretaria}</Link>
-          </p>
+          <div className="pie__acciones">
+            <Link to="/cuenta" className="pie__boton">
+              <Icono nombre="persona" className="pastilla__icono" />
+              {t.nav.cuenta}
+            </Link>
+            <a href="/admin" className="pie__boton pie__boton--secretaria">
+              <Icono nombre="candado" className="pastilla__icono" />
+              {t.nav.secretaria}
+            </a>
+          </div>
         </div>
       </footer>
     </div>

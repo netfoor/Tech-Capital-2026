@@ -178,6 +178,14 @@ export function Cuenta() {
           <p className="campo__ayuda">{t.cuenta.privacidad}</p>
         </form>
       )}
+
+      <a href="/admin" className="panel tarjeta-secretaria">
+        <Icono nombre="candado" className="tarjeta-secretaria__icono" />
+        <span>
+          <span className="tarjeta-secretaria__titulo">{t.nav.secretariaAyuda}</span>
+          <span className="tarjeta-secretaria__accion">{t.nav.secretariaIr} →</span>
+        </span>
+      </a>
     </div>
   )
 }

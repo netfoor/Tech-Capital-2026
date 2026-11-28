@@ -41,6 +41,9 @@ function InicioSesion({ alEntrar }: { alEntrar: (s: Sesion) => void }) {
 
   return (
     <main id="contenido" className="tb-entrada">
+      <a href="/" className="tb-volver">
+        ← Volver a la app
+      </a>
       <h1>Tablero institucional</h1>
       <p>Indicadores agregados para la Secretaría de Desarrollo Turístico de Puebla. Acceso con cuenta de analista.</p>
       <form onSubmit={enviar} className="tb-formulario" noValidate>
