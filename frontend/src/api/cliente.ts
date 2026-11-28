@@ -227,3 +227,20 @@ export async function listarListas(): Promise<{ items: ListaGuardados[] }> {
 export async function crearLista(nombre: string, etiquetas: string[] = []): Promise<ListaGuardados> {
   return pedir<ListaGuardados>('/lists', json({ nombre, etiquetas }))
 }
+
+/** Notificaciones push (Web Push con VAPID). */
+export async function obtenerLlavePush(): Promise<string> {
+  return (await pedir<{ llave: string }>('/push/llave-publica')).llave
+}
+
+export async function registrarSuscripcionPush(suscripcion: PushSubscriptionJSON): Promise<void> {
+  await pedir<unknown>('/push/suscripciones', json(suscripcion))
+}
+
+export async function borrarSuscripcionPush(endpoint: string): Promise<void> {
+  await pedir<void>('/push/suscripciones', { method: 'DELETE', body: JSON.stringify({ endpoint }) })
+}
+
+export async function probarPush(): Promise<void> {
+  await pedir<unknown>('/push/prueba', { method: 'POST' })
+}

@@ -9,7 +9,7 @@ import { Mapa, type PuntoMapa } from '../componentes/Mapa'
 import { TarjetaPoi } from '../componentes/TarjetaPoi'
 import { ORDEN_COSTO } from '../dominio/accesibilidad'
 import { CATEGORIAS, textoCategoria } from '../dominio/formato'
-import { nombreDestino, useCarga, useDestinos } from '../hooks/datos'
+import { nombreDestino, REFRESCO_MS, useCarga, useDestinos } from '../hooks/datos'
 import { useTextos } from '../i18n/textos'
 
 
@@ -50,7 +50,7 @@ export function Descubrir() {
   const ids = { buscar: useId(), ayuda: useId(), destino: useId(), costo: useId() }
 
   const clave = JSON.stringify(filtros)
-  const carga = useCarga(() => listarPois({ ...filtros, limit: 100 }), clave)
+  const carga = useCarga(() => listarPois({ ...filtros, limit: 100 }), clave, REFRESCO_MS)
 
   function cambiar(cambios: Record<string, string | boolean | undefined>) {
     setParametros(

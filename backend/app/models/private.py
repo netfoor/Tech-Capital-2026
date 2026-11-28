@@ -440,3 +440,17 @@ class RecommendationFeedback(Base):
     util: Mapped[bool | None] = mapped_column(Boolean)
     comentario: Mapped[str | None] = mapped_column(Text)
     creado_en: Mapped[datetime] = ahora()
+
+
+class PushSubscription(Base):
+    """Suscripción Web Push de un navegador. Se borra con la cuenta o al darse de baja."""
+
+    __tablename__ = "push_subscription"
+    __table_args__ = S
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[uuid.UUID] = del_usuario()
+    endpoint: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
+    p256dh: Mapped[str] = mapped_column(String(200), nullable=False)
+    auth: Mapped[str] = mapped_column(String(100), nullable=False)
+    creado_en: Mapped[datetime] = ahora()

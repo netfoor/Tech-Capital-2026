@@ -52,6 +52,7 @@ def test_tablas_con_datos_sinteticos_tienen_is_synthetic():
         "metric_definition",
         "consent_grant",
         "privacy_preference",
+        "push_subscription",
         "user_accessibility_preference",
         "review_dimension",
         "place_list_item",

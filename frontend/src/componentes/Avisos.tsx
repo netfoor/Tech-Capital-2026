@@ -1,7 +1,9 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useModoDatos } from '../api/modo'
 import { useAlmacen } from '../almacen/almacen'
 import { useTextos } from '../i18n/textos'
+import { useEnLinea } from '../pwa/conexion'
+import { useInstalacion } from '../pwa/instalacion'
 import { Icono, type NombreIcono } from './Icono'
 
 type Tono = 'info' | 'exito' | 'alerta' | 'error' | 'sintetico'
@@ -69,6 +71,59 @@ export function ErrorCarga({ alReintentar }: { alReintentar: () => void }) {
       <button type="button" className="boton boton--secundario boton--pequeno" onClick={alReintentar}>
         {t.general.reintentar}
       </button>
+    </Aviso>
+  )
+}
+
+/** Aviso de red: sin conexión, y un momento después de recuperarla. */
+export function AvisoConexion() {
+  const enLinea = useEnLinea()
+  const t = useTextos()
+  const [recuperada, setRecuperada] = useState(false)
+  const antes = useRef(enLinea)
+
+  useEffect(() => {
+    if (enLinea && !antes.current) {
+      setRecuperada(true)
+      const temporizador = setTimeout(() => setRecuperada(false), 4000)
+      antes.current = enLinea
+      return () => clearTimeout(temporizador)
+    }
+    antes.current = enLinea
+  }, [enLinea])
+
+  if (!enLinea)
+    return (
+      <Aviso tono="alerta" rol="status">
+        <p>{t.general.sinConexion}</p>
+      </Aviso>
+    )
+  if (recuperada)
+    return (
+      <Aviso tono="exito" rol="status">
+        <p>{t.pwa.conexionRecuperada}</p>
+      </Aviso>
+    )
+  return null
+}
+
+/** Ofrece instalar la PWA cuando el navegador lo permite (evento beforeinstallprompt). */
+export function AvisoInstalacion() {
+  const { instalable, instalar } = useInstalacion()
+  const t = useTextos()
+  const [descartado, setDescartado] = useState(false)
+  if (!instalable || descartado) return null
+  return (
+    <Aviso tono="info">
+      <p>{t.pwa.instalarAyuda}</p>
+      <div className="acciones">
+        <button type="button" className="boton boton--principal boton--pequeno" onClick={() => void instalar()}>
+          {t.pwa.instalar}
+        </button>
+        <button type="button" className="boton boton--secundario boton--pequeno" onClick={() => setDescartado(true)}>
+          {t.general.cerrar}
+        </button>
+      </div>
     </Aviso>
   )
 }

@@ -35,6 +35,11 @@ class Ajustes(BaseSettings):
     directorio_media: Path = RAIZ_REPO / "data" / "privado" / "media"
     foto_max_bytes: int = 5 * 1024 * 1024
 
+    # Web Push (VAPID). Sin llaves, la API responde 503 en /push y la app oculta la opción.
+    vapid_publica: str = ""
+    vapid_privada: str = ""
+    vapid_contacto: str = "mailto:contacto@pueblaviva360.mx"
+
     @field_validator("database_url")
     @classmethod
     def _usar_psycopg(cls, url: str) -> str:

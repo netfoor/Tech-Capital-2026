@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { cambiarPreferencias, useAlmacen } from '../almacen/almacen'
 import { useTextos } from '../i18n/textos'
-import { AvisoAlmacenamiento, BandaSintetica } from './Avisos'
+import { enModoApp, esIOS } from '../pwa/instalacion'
+import { AvisoAlmacenamiento, AvisoConexion, AvisoInstalacion, BandaSintetica } from './Avisos'
 import { Icono, type NombreIcono } from './Icono'
 import { Logo } from './Logo'
 
@@ -76,6 +77,8 @@ export function Marco() {
         </div>
       </header>
       <main id="contenido" className="contenido" ref={principal} tabIndex={-1}>
+        <AvisoConexion />
+        <AvisoInstalacion />
         <AvisoAlmacenamiento />
         <Outlet />
       </main>
@@ -83,6 +86,7 @@ export function Marco() {
         <div className="contenedor pie__interior">
           <p>{t.pie.privacidad}</p>
           <p>{t.pie.datos}</p>
+          {esIOS() && !enModoApp() && <p>{t.pwa.instalarIOS}</p>}
           <p>
             <Link to="/cuenta">{t.nav.cuenta}</Link> · <Link to="/admin">{t.nav.secretaria}</Link>
           </p>

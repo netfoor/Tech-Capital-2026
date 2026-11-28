@@ -37,6 +37,8 @@ export default defineConfig({
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
         cleanupOutdatedCaches: true,
+        // Notificaciones push (public/sw-push.js).
+        importScripts: ['/sw-push.js'],
         runtimeCaching: [
           {
             // Última respuesta de lugares y destinos: sirve sin conexión (offline parcial).

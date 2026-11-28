@@ -10,7 +10,7 @@ import { BotonGuardar } from '../componentes/TarjetaPoi'
 import { datoDe } from '../dominio/accesibilidad'
 import { textoCategoria, textoCosto, textoOrigen, textoValor } from '../dominio/formato'
 import { fechaCorta, horarioLegible } from '../dominio/tiempo'
-import { nombreDestino, useCarga, useDestinos } from '../hooks/datos'
+import { nombreDestino, REFRESCO_MS, useCarga, useDestinos } from '../hooks/datos'
 import { useTextos } from '../i18n/textos'
 
 function Accesibilidad({ poi }: { poi: POIDetalle }) {
@@ -75,7 +75,7 @@ export function Ficha() {
   const t = useTextos()
   const { poiId = '' } = useParams()
   const destinos = useDestinos()
-  const carga = useCarga(() => obtenerPoi(poiId), poiId)
+  const carga = useCarga(() => obtenerPoi(poiId), poiId, REFRESCO_MS)
   const poi = carga.datos
 
   const puntos = useMemo(

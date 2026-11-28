@@ -12,6 +12,7 @@ from app.api import (
     itinerarios,
     moderacion,
     privacidad,
+    push,
     sesiones,
     visitas,
 )
@@ -43,6 +44,7 @@ for router in (
     contenidos.router,
     moderacion.router,
     privacidad.router,
+    push.router,
     # Reservados: specs 017 (recorridos y visitas) y 019 (tablero).
     sesiones.router,
     visitas.router_visitas,

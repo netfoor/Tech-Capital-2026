@@ -9,8 +9,12 @@ export interface Carga<T> {
   reintentar: () => void
 }
 
-/** Carga asíncrona con estado de error y reintento. `clave` cambia → se vuelve a pedir. */
-export function useCarga<T>(pedir: () => Promise<T>, clave: string): Carga<T> {
+/**
+ * Carga asíncrona con estado de error y reintento. `clave` cambia → se vuelve a pedir.
+ * Con `refrescoMs`, vuelve a pedir en silencio cada cierto tiempo (solo con la pestaña
+ * visible y con red) y al recuperar la conexión, para reflejar cambios de la base.
+ */
+export function useCarga<T>(pedir: () => Promise<T>, clave: string, refrescoMs?: number): Carga<T> {
   const [estado, setEstado] = useState<{ datos: T | null; cargando: boolean; error: boolean }>({
     datos: null,
     cargando: true,
@@ -31,9 +35,33 @@ export function useCarga<T>(pedir: () => Promise<T>, clave: string): Carga<T> {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clave, intento])
 
+  useEffect(() => {
+    if (!refrescoMs) return
+    let vigente = true
+    const refrescar = () => {
+      if (document.visibilityState !== 'visible' || !navigator.onLine) return
+      pedir()
+        .then((datos) => vigente && setEstado({ datos, cargando: false, error: false }))
+        .catch(() => undefined) // Si falla, se quedan los datos que ya se ven.
+    }
+    const temporizador = setInterval(refrescar, refrescoMs)
+    window.addEventListener('online', refrescar)
+    document.addEventListener('visibilitychange', refrescar)
+    return () => {
+      vigente = false
+      clearInterval(temporizador)
+      window.removeEventListener('online', refrescar)
+      document.removeEventListener('visibilitychange', refrescar)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clave, refrescoMs])
+
   const reintentar = useCallback(() => setIntento((n) => n + 1), [])
   return { ...estado, reintentar }
 }
+
+/** Cada cuánto se vuelven a pedir lugares y fichas mientras la pantalla está abierta. */
+export const REFRESCO_MS = 30_000
 
 let destinosEnMemoria: Promise<Destino[]> | null = null
 

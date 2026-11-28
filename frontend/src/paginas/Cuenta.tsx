@@ -4,6 +4,7 @@ import { ErrorApi, iniciarSesion, registrar } from '../api/cliente'
 import { cerrarSesion, useAlmacen } from '../almacen/almacen'
 import { Aviso } from '../componentes/Avisos'
 import { Icono } from '../componentes/Icono'
+import { Notificaciones } from '../componentes/Notificaciones'
 import { useTextos } from '../i18n/textos'
 
 type Modo = 'entrar' | 'crear'
@@ -83,6 +84,7 @@ export function Cuenta() {
               {t.cuenta.salir}
             </button>
           </div>
+          <Notificaciones />
         </div>
       ) : (
         <form className="panel formulario" noValidate onSubmit={enviar}>

@@ -14,7 +14,7 @@ from app.schemas.cuenta import (
     RespuestaDecision,
     SolicitudDecision,
 )
-from app.services import moderacion
+from app.services import moderacion, push
 from app.services.seguridad import Moderador
 
 router = APIRouter(prefix="/moderation", tags=["moderación"])
@@ -59,6 +59,7 @@ def decidir(
         atributo = moderacion.decidir(s, caso, cuerpo.decision, cuerpo.nota, moderador.id)
     except moderacion.YaDecidido as error:
         raise HTTPException(status.HTTP_409_CONFLICT, "El caso ya tiene una decisión") from error
+    _avisar_autor(s, caso)
     return RespuestaDecision(
         id=caso.id,
         estado=caso.estado,
@@ -70,3 +71,23 @@ def decidir(
             else None
         ),
     )
+
+
+def _avisar_autor(s: Sesion, caso: ModerationCase) -> None:
+    """Push al autor del reporte con la decisión. Si falla, la decisión ya quedó guardada."""
+    if caso.community_report_id is None or not push.configurado():
+        return
+    reporte = s.get(CommunityReport, caso.community_report_id)
+    if reporte is None:
+        return
+    texto = (
+        "Tu reporte de barrera fue aceptado y ya aparece en la ficha del lugar."
+        if caso.estado == "aceptado"
+        else "Revisamos tu reporte de barrera y no pudimos confirmarlo."
+    )
+    try:
+        push.enviar_a_usuario(
+            s, reporte.user_id, "Tu reporte fue revisado", texto, f"/lugar/{caso.poi_id}"
+        )
+    except Exception:  # el aviso es opcional
+        s.rollback()

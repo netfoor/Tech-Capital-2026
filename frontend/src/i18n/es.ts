@@ -235,6 +235,23 @@ export const es = {
     irACuenta: 'Iniciar sesión o crear cuenta',
     privacidad: 'Tus lugares guardados y tus notas siguen solo en este dispositivo.',
   },
+  pwa: {
+    instalar: 'Instalar app',
+    instalarAyuda: 'Agrega Puebla Viva 360 a tu pantalla de inicio.',
+    instalarIOS: 'Para instalarla en iPhone o iPad: toca Compartir y luego «Agregar a inicio».',
+    conexionRecuperada: 'Conexión recuperada. Actualizamos la información.',
+    notificaciones: 'Notificaciones',
+    notificacionesIntro: 'Te avisamos cuando revisemos tus reportes de barreras.',
+    notificacionesActivar: 'Activar notificaciones',
+    notificacionesDesactivar: 'Desactivar',
+    notificacionesProbar: 'Enviar una de prueba',
+    notificacionesActivas: 'Las notificaciones están activas en este dispositivo.',
+    notificacionesDenegadas: 'Bloqueaste las notificaciones. Puedes permitirlas en los ajustes del navegador.',
+    notificacionesNoSoportadas:
+      'Este navegador no admite notificaciones. En iPhone, primero instala la app en tu pantalla de inicio.',
+    notificacionesError: 'No pudimos activar las notificaciones. Inténtalo más tarde.',
+    notificacionesEnviada: 'Listo: revisa la notificación.',
+  },
   resena: {
     titulo: 'Calificar este lugar',
     intro: 'Califica de 1 a 5 lo que viviste. Solo la experiencia en general es obligatoria; lo demás es opcional.',
