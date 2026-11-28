@@ -61,6 +61,14 @@ export async function iniciarSesion(correo: string, contrasena: string): Promise
   return { token: r.access_token, usuario: r.usuario }
 }
 
+export async function registrarSecretaria(correo: string, contrasena: string, codigo: string): Promise<Sesion> {
+  const r = await pedir<{ access_token: string; usuario: Usuario }>('/auth/registro-secretaria', null, {
+    method: 'POST',
+    body: JSON.stringify({ correo, contrasena, codigo }),
+  })
+  return { token: r.access_token, usuario: r.usuario }
+}
+
 export const obtener = <T>(ruta: string, token: string) => pedir<T>(ruta, token)
 
 export const enviar = <T>(ruta: string, token: string, cuerpo: unknown) =>

@@ -17,6 +17,10 @@ class SolicitudRegistro(BaseModel):
     nombre_visible: str | None = Field(default=None, max_length=120)
 
 
+class SolicitudRegistroSecretaria(SolicitudRegistro):
+    codigo: str = Field(min_length=1, max_length=200)
+
+
 class SolicitudLogin(BaseModel):
     correo: EmailStr
     contrasena: str = Field(max_length=200)

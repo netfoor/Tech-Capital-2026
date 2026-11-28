@@ -57,3 +57,26 @@ def test_token_invalido_o_ausente(cliente):
     assert cliente.get("/me", headers={"Authorization": "Bearer basura"}).status_code == 401
     falso = jwt.encode({"sub": "00000000-0000-0000-0000-000000000000"}, "otro", algorithm="HS256")
     assert cliente.get("/me", headers={"Authorization": f"Bearer {falso}"}).status_code == 401
+
+
+ALTA = {"correo": "Secre@Ejemplo.MX", "contrasena": "una-clave-larga", "codigo": "codigo-correcto"}
+
+
+def test_registro_secretaria_apagado_sin_codigo(cliente):
+    assert cliente.post("/auth/registro-secretaria", json=ALTA).status_code == 503
+
+
+def test_registro_secretaria_con_codigo(cliente, monkeypatch):
+    from app.config import ajustes
+
+    monkeypatch.setattr(ajustes(), "codigo_secretaria", "codigo-correcto")
+    malo = cliente.post("/auth/registro-secretaria", json={**ALTA, "codigo": "otro"})
+    assert malo.status_code == 403
+    r = cliente.post("/auth/registro-secretaria", json=ALTA)
+    assert r.status_code == 201
+    assert r.json()["usuario"]["rol"] == "analista"
+    assert r.json()["usuario"]["correo"] == "secre@ejemplo.mx"
+    # La cuenta nueva entra al tablero de moderación
+    cabecera = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    assert cliente.get("/moderation", headers=cabecera).status_code == 200
+    assert cliente.post("/auth/registro-secretaria", json=ALTA).status_code == 409

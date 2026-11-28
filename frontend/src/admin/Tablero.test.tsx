@@ -140,6 +140,14 @@ function simularApi() {
     'fetch',
     vi.fn((url: string, init?: RequestInit) => {
       llamadas.push({ url, init })
+      if (url.endsWith('/auth/registro-secretaria')) {
+        const { codigo } = JSON.parse(String(init?.body))
+        if (codigo !== 'codigo-correcto') return respuesta({ detail: 'El código de la Secretaría no es válido' }, 403)
+        return respuesta({
+          access_token: 'token-demo',
+          usuario: { id: 'u2', correo: 'nueva@ejemplo.mx', rol: 'analista', nombre_visible: null },
+        })
+      }
       if (url.endsWith('/auth/login'))
         return respuesta({
           access_token: 'token-demo',
@@ -183,6 +191,19 @@ describe('Tablero institucional', () => {
   afterEach(() => {
     cleanup()
     vi.unstubAllGlobals()
+  })
+
+  it('crea una cuenta de analista con el código de la Secretaría', async () => {
+    montar()
+    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }))
+    fireEvent.change(screen.getByLabelText('Correo'), { target: { value: 'nueva@ejemplo.mx' } })
+    fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'una-clave-larga' } })
+    fireEvent.change(screen.getByLabelText(/Código de la Secretaría/), { target: { value: 'otro' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta de analista' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('El código de la Secretaría no es válido')
+    fireEvent.change(screen.getByLabelText(/Código de la Secretaría/), { target: { value: 'codigo-correcto' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta de analista' }))
+    expect(await screen.findByRole('heading', { level: 2, name: 'Oferta–demanda' })).toBeInTheDocument()
   })
 
   it('pide iniciar sesión y abre Oferta–demanda con datos reales', async () => {

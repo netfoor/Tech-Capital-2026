@@ -1,6 +1,6 @@
 import { useCallback, useState, type FormEvent } from 'react'
 import { Link, Navigate, NavLink, Route, Routes } from 'react-router'
-import { guardarSesion, iniciarSesion, sesionGuardada, type Sesion } from './api'
+import { guardarSesion, iniciarSesion, registrarSecretaria, sesionGuardada, type Sesion } from './api'
 import { Experiencia, Inclusion, Moderacion, OfertaDemanda, Panorama } from './modulos'
 import { ContextoVista, type Vista } from './vista'
 import './tablero.css'
@@ -16,17 +16,24 @@ const MODULOS = [
 ]
 
 function InicioSesion({ alEntrar }: { alEntrar: (s: Sesion) => void }) {
+  const [modo, setModo] = useState<'entrar' | 'crear'>('entrar')
   const [correo, setCorreo] = useState('')
   const [contrasena, setContrasena] = useState('')
+  const [codigo, setCodigo] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
+  const crear = modo === 'crear'
 
   async function enviar(e: FormEvent) {
     e.preventDefault()
+    if (crear && contrasena.length < 8) {
+      setError('La contraseña debe tener al menos 8 caracteres.')
+      return
+    }
     setEnviando(true)
     setError(null)
     try {
-      const sesion = await iniciarSesion(correo, contrasena)
+      const sesion = crear ? await registrarSecretaria(correo, contrasena, codigo) : await iniciarSesion(correo, contrasena)
       if (!ROLES_TABLERO.includes(sesion.usuario.rol)) {
         setError('Tu cuenta no tiene acceso al tablero institucional.')
         return
@@ -46,6 +53,14 @@ function InicioSesion({ alEntrar }: { alEntrar: (s: Sesion) => void }) {
       </a>
       <h1>Tablero institucional</h1>
       <p>Indicadores agregados para la Secretaría de Desarrollo Turístico de Puebla. Acceso con cuenta de analista.</p>
+      <div className="tb-modos" role="group" aria-label="¿Ya tienes cuenta?">
+        <button type="button" aria-pressed={!crear} onClick={() => (setModo('entrar'), setError(null))}>
+          Iniciar sesión
+        </button>
+        <button type="button" aria-pressed={crear} onClick={() => (setModo('crear'), setError(null))}>
+          Crear cuenta
+        </button>
+      </div>
       <form onSubmit={enviar} className="tb-formulario" noValidate>
         <label>
           Correo
@@ -55,19 +70,27 @@ function InicioSesion({ alEntrar }: { alEntrar: (s: Sesion) => void }) {
           Contraseña
           <input
             type="password"
-            autoComplete="current-password"
+            autoComplete={crear ? 'new-password' : 'current-password'}
             required
+            minLength={crear ? 8 : undefined}
             value={contrasena}
             onChange={(e) => setContrasena(e.target.value)}
           />
         </label>
+        {crear ? (
+          <label>
+            Código de la Secretaría
+            <input type="password" autoComplete="off" required value={codigo} onChange={(e) => setCodigo(e.target.value)} />
+            <span className="tb-ayuda">Te lo da la persona que administra el tablero.</span>
+          </label>
+        ) : null}
         {error ? (
           <p role="alert" className="tb-error">
             {error}
           </p>
         ) : null}
         <button type="submit" className="tb-boton" disabled={enviando}>
-          {enviando ? 'Entrando…' : 'Entrar'}
+          {enviando ? (crear ? 'Creando…' : 'Entrando…') : crear ? 'Crear cuenta de analista' : 'Entrar'}
         </button>
       </form>
     </main>

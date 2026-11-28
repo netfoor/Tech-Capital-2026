@@ -528,3 +528,35 @@
 .tb-volver:hover {
   text-decoration: underline;
 }
+
+.tb-modos {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--tb-borde);
+  border-radius: 999px;
+}
+
+.tb-modos button {
+  font: inherit;
+  font-weight: 600;
+  min-height: 2.25rem;
+  padding: 0.3rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tb-texto);
+  cursor: pointer;
+}
+
+.tb-modos button[aria-pressed='true'] {
+  background: var(--tb-acento);
+  color: #fff;
+}
+
+.tb-ayuda {
+  font-weight: 400;
+  font-size: 0.875rem;
+  color: var(--tb-suave);
+}

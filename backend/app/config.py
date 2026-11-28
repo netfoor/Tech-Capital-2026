@@ -35,6 +35,10 @@ class Ajustes(BaseSettings):
     directorio_media: Path = RAIZ_REPO / "data" / "privado" / "media"
     foto_max_bytes: int = 5 * 1024 * 1024
 
+    # Código que pide el alta de cuentas de la Secretaría (rol analista). Sin código, el alta
+    # está apagada (503). Usa una cadena larga y aleatoria.
+    codigo_secretaria: str = ""
+
     # Web Push (VAPID). Sin llaves, la API responde 503 en /push y la app oculta la opción.
     vapid_publica: str = ""
     vapid_privada: str = ""
