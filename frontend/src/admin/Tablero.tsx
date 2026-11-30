@@ -2,6 +2,7 @@ import { useCallback, useState, type FormEvent } from 'react'
 import { Link, Navigate, NavLink, Route, Routes } from 'react-router'
 import { guardarSesion, iniciarSesion, registrarSecretaria, sesionGuardada, type Sesion } from './api'
 import { Experiencia, Inclusion, Moderacion, OfertaDemanda, Panorama } from './modulos'
+import { VerificacionCampo } from './Verificacion'
 import { ContextoVista, type Vista } from './vista'
 import './tablero.css'
 
@@ -147,6 +148,7 @@ export function Tablero() {
             </NavLink>
           ))}
           {modera ? <NavLink to="/admin/moderacion">Moderación</NavLink> : null}
+          {modera ? <NavLink to="/admin/verificacion">Verificación en campo</NavLink> : null}
         </nav>
         <main id="contenido" className="tb-contenido">
           <Routes>
@@ -170,6 +172,17 @@ export function Tablero() {
                   <>
                     <h2>Moderación de reportes de barrera</h2>
                     <Moderacion token={sesion.token} salir={salir} />
+                  </>
+                }
+              />
+            ) : null}
+            {modera ? (
+              <Route
+                path="verificacion"
+                element={
+                  <>
+                    <h2>Verificación en campo</h2>
+                    <VerificacionCampo token={sesion.token} salir={salir} />
                   </>
                 }
               />

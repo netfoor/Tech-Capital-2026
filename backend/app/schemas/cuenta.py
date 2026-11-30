@@ -1,7 +1,7 @@
 """Esquemas de cuenta, guardados, contenidos, moderación y privacidad."""
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
@@ -181,6 +181,34 @@ class RespuestaDecision(BaseModel):
     id: int
     estado: Literal["aceptado", "rechazado"]
     atributo_actualizado: AtributoActualizado | None
+
+
+class SolicitudVerificacion(BaseModel):
+    """Lo que el equipo observó en el lugar. Solo se envían los atributos que pudo revisar."""
+
+    poi_id: str = Field(max_length=80)
+    fecha_visita: date
+    observaciones: dict[str, str] = Field(min_length=1, max_length=9)
+    nota: str | None = Field(default=None, max_length=2000)
+
+
+class RespuestaVerificacion(BaseModel):
+    poi_id: str
+    atributos_actualizados: list[AtributoActualizado]
+
+
+class Verificacion(BaseModel):
+    poi_id: str
+    nombre: str
+    atributo: str
+    valor: str | None
+    fecha_visita: date
+    nota: str | None
+    registrada_en: datetime
+
+
+class Verificaciones(BaseModel):
+    items: list[Verificacion]
 
 
 # --- Privacidad

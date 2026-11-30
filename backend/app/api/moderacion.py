@@ -12,9 +12,13 @@ from app.schemas.cuenta import (
     CasoModeracion,
     CasosModeracion,
     RespuestaDecision,
+    RespuestaVerificacion,
     SolicitudDecision,
+    SolicitudVerificacion,
+    Verificacion,
+    Verificaciones,
 )
-from app.services import moderacion, push
+from app.services import moderacion, push, verificacion
 from app.services.seguridad import Moderador
 
 router = APIRouter(prefix="/moderation", tags=["moderación"])
@@ -45,6 +49,48 @@ def casos(
             )
             for c, descripcion in filas
         ]
+    )
+
+
+@router.get("/verifications", response_model=Verificaciones)
+def verificaciones(s: Sesion, _moderador: Moderador) -> Verificaciones:
+    """Últimas observaciones de la verificación en campo ([F15])."""
+    return Verificaciones(
+        items=[
+            Verificacion(
+                poi_id=e.poi_id,
+                nombre=nombre,
+                atributo=e.atributo,
+                valor=e.valor,
+                fecha_visita=e.fecha,
+                nota=e.descripcion,
+                registrada_en=e.creado_en,
+            )
+            for e, nombre in verificacion.recientes(s)
+        ]
+    )
+
+
+@router.post(
+    "/verifications", response_model=RespuestaVerificacion, status_code=status.HTTP_201_CREATED
+)
+def verificar(
+    cuerpo: SolicitudVerificacion, s: Sesion, moderador: Moderador
+) -> RespuestaVerificacion:
+    """El equipo registra lo que observó en el lugar. Los atributos pasan a «verificado»."""
+    try:
+        filas = verificacion.registrar_visita(
+            s, cuerpo.poi_id, cuerpo.observaciones, cuerpo.fecha_visita, cuerpo.nota, moderador.id
+        )
+    except verificacion.LugarNoEncontrado as error:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Lugar no encontrado") from error
+    except verificacion.VerificacionInvalida as error:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error)) from error
+    return RespuestaVerificacion(
+        poi_id=cuerpo.poi_id,
+        atributos_actualizados=[
+            AtributoActualizado(atributo=f.atributo, valor=f.valor, estado=f.estado) for f in filas
+        ],
     )
 
 

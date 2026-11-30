@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { Link, useParams } from 'react-router'
 import { obtenerPoi } from '../api/cliente'
 import { ATRIBUTOS_ACCESIBILIDAD, type POIDetalle } from '../api/tipos'
-import { Cargando, ErrorCarga } from '../componentes/Avisos'
+import { Aviso, Cargando, ErrorCarga } from '../componentes/Avisos'
 import { PastillaCobertura, PastillaEstado, PastillaSintetica } from '../componentes/Estados'
 import { Icono, IconoCategoria } from '../componentes/Icono'
 import { Mapa } from '../componentes/Mapa'
@@ -15,32 +15,53 @@ import { useTextos } from '../i18n/textos'
 
 function Accesibilidad({ poi }: { poi: POIDetalle }) {
   const t = useTextos()
+  const datos = ATRIBUTOS_ACCESIBILIDAD.map((atributo) => ({ atributo, dato: datoDe(poi.accesibilidad, atributo) }))
+  // Lo que sí sabemos se lista; lo que no, se agrupa en una sola línea para que no tape lo importante.
+  const conDato = datos.filter(({ dato }) => dato.valor !== null || dato.estado === 'reportado')
+  const sinDato = datos.filter((d) => !conDato.includes(d))
   return (
     <section className="seccion" aria-labelledby="titulo-accesibilidad">
       <h2 id="titulo-accesibilidad" className="seccion__titulo">
         {t.ficha.accesibilidad}
       </h2>
       <p className="texto-suave">{t.ficha.accesibilidadIntro}</p>
-      <ul className="lista-atributos">
-        {ATRIBUTOS_ACCESIBILIDAD.map((atributo) => {
-          const dato = datoDe(poi.accesibilidad, atributo)
-          const origen = textoOrigen(t, dato)
-          return (
-            <li key={atributo} className="atributo">
-              <span className="atributo__nombre">{t.atributos[atributo]}</span>
-              <span className={`atributo__valor ${dato.valor === null ? 'atributo__valor--vacio' : ''}`}>
-                <span className="visualmente-oculto">{t.ficha.valor}: </span>
-                {textoValor(t, atributo, dato)}
-              </span>
-              <span className="atributo__estado">
-                <span className="visualmente-oculto">{t.ficha.estado}: </span>
-                <PastillaEstado estado={dato.estado} />
-              </span>
-              {origen && <span className="atributo__meta">{origen}</span>}
-            </li>
-          )
-        })}
-      </ul>
+      {conDato.length === 0 ? (
+        <Aviso tono="info">
+          <p>
+            <strong>{t.ficha.nadieVerifico}</strong>
+          </p>
+          <p>{t.ficha.ayudaVerificar}</p>
+          <Link className="boton boton--secundario boton--pequeno" to={`/lugar/${encodeURIComponent(poi.poi_id)}/reportar`}>
+            {t.ficha.reportar}
+          </Link>
+        </Aviso>
+      ) : (
+        <ul className="lista-atributos">
+          {conDato.map(({ atributo, dato }) => {
+            const origen = textoOrigen(t, dato)
+            return (
+              <li key={atributo} className="atributo">
+                <span className="atributo__nombre">{t.atributos[atributo]}</span>
+                <span className="atributo__valor">
+                  <span className="visualmente-oculto">{t.ficha.valor}: </span>
+                  {textoValor(t, atributo, dato)}
+                </span>
+                <span className="atributo__estado">
+                  <span className="visualmente-oculto">{t.ficha.estado}: </span>
+                  <PastillaEstado estado={dato.estado} />
+                </span>
+                {origen && <span className="atributo__meta">{origen}</span>}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      {conDato.length > 0 && sinDato.length > 0 ? (
+        <p className="texto-suave atributos-sin-dato">
+          <PastillaEstado estado="sin_verificar" /> {t.ficha.todaviaSinDato}{' '}
+          {sinDato.map(({ atributo }) => t.atributos[atributo]).join(', ')}.
+        </p>
+      ) : null}
     </section>
   )
 }
