@@ -560,3 +560,65 @@
   font-size: 0.875rem;
   color: var(--tb-suave);
 }
+
+/* Verificación en campo */
+.tb-campo--bloque {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.3rem;
+  margin: 0.75rem 0;
+  max-width: 36rem;
+}
+
+.tb-campo--bloque input,
+.tb-campo--bloque textarea {
+  font: inherit;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--tb-borde);
+  border-radius: 6px;
+  background: var(--tb-superficie);
+  color: var(--tb-texto);
+}
+
+.tb-lugar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tb-verificacion {
+  background: var(--tb-superficie);
+  border: 1px solid var(--tb-borde);
+  border-radius: 10px;
+  padding: 1rem;
+  margin-top: 0.75rem;
+}
+
+.tb-verificacion h3 {
+  margin-top: 0;
+}
+
+.tb-observacion {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0.5rem 0;
+  max-width: 100%;
+}
+
+/* La leyenda sí se ve aquí: es la pregunta. */
+.tb-segmentado legend.tb-observacion__titulo {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+  font-weight: 600;
+  padding: 0 0.25rem;
+}
+
+.tb-observacion__titulo .tb-nota {
+  font-weight: 400;
+}

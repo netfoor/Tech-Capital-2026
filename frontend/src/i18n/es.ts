@@ -151,6 +151,10 @@ export const es = {
     estado: 'Estado',
     origen: 'Origen y fecha',
     noTenemos: 'No tenemos este dato todavía',
+    nadieVerifico: 'Todavía nadie ha verificado la accesibilidad de este lugar.',
+    ayudaVerificar:
+      'Las fuentes abiertas no traen este dato, y no lo inventamos. Nuestro equipo lo verifica en persona; si tú lo visitaste y encontraste una barrera, repórtala.',
+    todaviaSinDato: 'Todavía sin dato:',
     si: 'Sí',
     no: 'No',
     limitado: 'Limitado (con dificultades)',
@@ -446,6 +450,8 @@ export const claro: Parcial<Textos> = {
     accesibilidadIntro: 'Aquí ves si puedes entrar fácil. «Sin verificar» quiere decir que no lo sabemos.',
     horarioFuente: 'Este horario puede cambiar. Pregunta antes de ir.',
     noTenemos: 'No lo sabemos',
+    nadieVerifico: 'Nadie ha revisado todavía si este lugar es fácil de visitar.',
+    ayudaVerificar: 'No inventamos datos. Nuestro equipo va a revisarlo. Si fuiste y algo te estorbó, cuéntanos.',
   },
   estados: { sin_verificar: 'Sin verificar', en_moderacion: 'En revisión' },
   reportar: {

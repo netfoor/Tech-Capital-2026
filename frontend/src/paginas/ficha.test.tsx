@@ -16,9 +16,13 @@ describe('Ficha de un lugar', () => {
   it('sin dato dice «Sin verificar», nunca «accesible»', async () => {
     montar('/lugar/demo-cholula-mercado')
     expect(await screen.findByRole('heading', { level: 1, name: 'Mercado Municipal de Cholula' })).toBeInTheDocument()
-    const fila = atributo('Baño accesible')
-    expect(fila).toHaveTextContent('No tenemos este dato todavía')
-    expect(fila).toHaveTextContent('Sin verificar')
+    const seccion = screen.getByRole('heading', { name: 'Accesibilidad', level: 2 }).parentElement!
+    expect(seccion).toHaveTextContent('Todavía nadie ha verificado la accesibilidad de este lugar.')
+    expect(within(seccion).queryAllByRole('listitem')).toHaveLength(0)
+    expect(within(seccion).getByRole('link', { name: 'Reportar una barrera' })).toHaveAttribute(
+      'href',
+      '/lugar/demo-cholula-mercado/reportar',
+    )
     expect(screen.queryByText(/^(accesible|sí)$/i, { selector: '.atributo__valor' })).not.toBeInTheDocument()
     expect(screen.getByText('Datos de accesibilidad sin verificar')).toBeInTheDocument()
   })
@@ -77,7 +81,11 @@ describe('Ficha de un lugar', () => {
     await screen.findByRole('heading', { level: 1, name: 'Lugar real' })
     expect(atributo('Acceso sin escalones')).toHaveTextContent('Limitado')
     expect(atributo('Pendiente del acceso')).toHaveTextContent('8 %')
-    expect(atributo('Baño accesible')).toHaveTextContent('Sin verificar')
+    // Lo que no sabemos se agrupa en una línea con «Sin verificar», sin fila propia.
+    expect(() => atributo('Baño accesible')).toThrow()
+    const sinDato = document.querySelector('.atributos-sin-dato')!
+    expect(sinDato).toHaveTextContent('Sin verificar')
+    expect(sinDato).toHaveTextContent(/Todavía sin dato:.*Baño accesible/)
     expect(screen.queryByRole('note', { name: 'DATOS SINTÉTICOS DE DEMOSTRACIÓN' })).not.toBeInTheDocument()
     expect(screen.getByText(/Sin horario registrado/)).toBeInTheDocument()
   })

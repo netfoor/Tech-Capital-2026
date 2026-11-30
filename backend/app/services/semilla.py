@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from pathlib import Path
 
-from sqlalchemy import delete, select
+from sqlalchemy import and_, delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -348,13 +348,13 @@ def cargar_accesibilidad(
             "is_synthetic": pois[f["poi_id"]],
         }
     tabla = POIAccessibilityAttribute.__table__
-    # Lo que viene de moderación (origen comunidad) no lo pisa una recarga.
+    # Lo que viene de moderación o de la verificación en campo no lo pisa una recarga.
     _upsert(
         sesion,
         POIAccessibilityAttribute,
         list(filas.values()),
         ["poi_id", "atributo"],
-        where=tabla.c.origen != "comunidad",
+        where=and_(tabla.c.origen != "comunidad", tabla.c.origen != "equipo_verificador"),
     )
     reporte.cargados["poi_accessibility_attribute"] = len(filas)
 

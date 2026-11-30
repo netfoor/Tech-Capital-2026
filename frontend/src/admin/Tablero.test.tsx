@@ -161,6 +161,25 @@ function simularApi() {
           estado: 'aceptado',
           atributo_actualizado: { atributo: 'acceso_sin_escalones', valor: 'no', estado: 'reportado' },
         })
+      if (url.includes('/moderation/verifications') && init?.method === 'POST')
+        return respuesta(
+          {
+            poi_id: 'osm-n9',
+            atributos_actualizados: [
+              { atributo: 'acceso_sin_escalones', valor: 'si', estado: 'verificado' },
+              { atributo: 'numero_escalones', valor: '0', estado: 'verificado' },
+            ],
+          },
+          201,
+        )
+      if (url.includes('/moderation/verifications')) return respuesta({ items: [] })
+      if (url.includes('/pois?q='))
+        return respuesta({
+          items: [
+            { poi_id: 'demo-x', nombre: 'Museo sintético', categoria: 'museo', cobertura_accesibilidad: 'sin_verificar', is_synthetic: true },
+            { poi_id: 'osm-n9', nombre: 'Museo Amparo', categoria: 'museo', cobertura_accesibilidad: 'sin_verificar', is_synthetic: false },
+          ],
+        })
       if (url.includes('/moderation')) return respuesta(CASOS)
       return respuesta({ detail: 'no encontrado' }, 404)
     }),
@@ -276,5 +295,33 @@ describe('Tablero institucional', () => {
     await waitFor(() =>
       expect(screen.getByRole('alert')).toHaveTextContent('no tiene acceso al tablero'),
     )
+  })
+
+  it('verifica un lugar real en campo y envía solo lo que se revisó', async () => {
+    montar('/admin/verificacion')
+    await entrar()
+    expect(await screen.findByRole('heading', { level: 2, name: 'Verificación en campo' })).toBeInTheDocument()
+    expect(await screen.findByText('Todavía no hay verificaciones en campo.')).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText(/Lugar visitado/), { target: { value: 'museo' } })
+    // Los lugares sintéticos no se verifican.
+    const elegir = await screen.findByRole('button', { name: 'Verificar Museo Amparo (OSM)' })
+    expect(screen.queryByText('Museo sintético')).not.toBeInTheDocument()
+    fireEvent.click(elegir)
+
+    fireEvent.click(screen.getByRole('button', { name: /Guardar verificación/ }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Marca al menos un atributo')
+
+    const acceso = screen.getByRole('group', { name: /Acceso sin escalones/ })
+    fireEvent.click(within(acceso).getByRole('radio', { name: 'Sí' }))
+    fireEvent.change(screen.getByLabelText(/Número de escalones/), { target: { value: '0' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar verificación (2)' }))
+    expect(await screen.findByText(/Museo Amparo quedó verificado/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ver la ficha' })).toHaveAttribute('href', '/lugar/osm-n9')
+
+    const envio = llamadas.find((l) => l.url.includes('/moderation/verifications') && l.init?.method === 'POST')
+    const cuerpo = JSON.parse(String(envio?.init?.body))
+    expect(cuerpo.poi_id).toBe('osm-n9')
+    expect(cuerpo.observaciones).toEqual({ acceso_sin_escalones: 'si', numero_escalones: '0' })
+    expect(cuerpo.fecha_visita).toMatch(/^\d{4}-\d{2}-\d{2}$/)
   })
 })
