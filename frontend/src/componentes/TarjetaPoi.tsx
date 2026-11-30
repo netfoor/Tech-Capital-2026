@@ -53,6 +53,12 @@ interface Props {
 export function TarjetaPoi({ poi, destino, nivel = 3 }: Props) {
   const t = useTextos()
   const Titulo = nivel === 2 ? 'h2' : 'h3'
+  // Solo se listan los datos que existen; el resto se resume en una sola pastilla.
+  const conDato = CLAVES.map((atributo) => ({ atributo, dato: datoDe(poi.accesibilidad, atributo) })).filter(
+    ({ dato }) => dato.valor !== null || dato.estado === 'reportado',
+  )
+  // Con datos a la vista, «sin verificar» ya lo dice cada uno; la pastilla general solo suma si hay algo verificado.
+  const mostrarCobertura = conDato.length === 0 || poi.cobertura_accesibilidad !== 'sin_verificar'
   return (
     <article className="tarjeta-poi">
       <div className="tarjeta-poi__cabeza">
@@ -68,10 +74,9 @@ export function TarjetaPoi({ poi, destino, nivel = 3 }: Props) {
           </p>
         </div>
       </div>
-      <ul className="tarjeta-poi__claves">
-        {CLAVES.map((atributo) => {
-          const dato = datoDe(poi.accesibilidad, atributo)
-          return (
+      {conDato.length > 0 && (
+        <ul className="tarjeta-poi__claves">
+          {conDato.map(({ atributo, dato }) => (
             <li key={atributo}>
               <span>
                 {t.atributos[atributo]}
@@ -83,13 +88,15 @@ export function TarjetaPoi({ poi, destino, nivel = 3 }: Props) {
               </span>
               <PastillaEstado estado={dato.estado} />
             </li>
-          )
-        })}
-      </ul>
-      <div className="tarjeta-poi__estados">
-        <PastillaCobertura cobertura={poi.cobertura_accesibilidad} />
-        {poi.is_synthetic && <PastillaSintetica />}
-      </div>
+          ))}
+        </ul>
+      )}
+      {(mostrarCobertura || poi.is_synthetic) && (
+        <div className="tarjeta-poi__estados">
+          {mostrarCobertura && <PastillaCobertura cobertura={poi.cobertura_accesibilidad} />}
+          {poi.is_synthetic && <PastillaSintetica />}
+        </div>
+      )}
       <div className="tarjeta-poi__pie">
         <span className="costo">{textoCosto(t, poi.costo_rango)}</span>
         <BotonGuardar poi={poi} />

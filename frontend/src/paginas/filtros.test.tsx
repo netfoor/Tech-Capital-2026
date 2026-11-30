@@ -17,6 +17,20 @@ describe('Descubrir: filtros', () => {
     expect(screen.getByRole('button', { name: /Lista/ })).toHaveAttribute('aria-pressed', 'true')
   })
 
+  it('las tarjetas solo listan los datos que existen y resumen lo demás en una pastilla', async () => {
+    montar('/')
+    await nombresDeLugares()
+    const tarjeta = (nombre: string) =>
+      screen.getByRole('heading', { level: 3, name: nombre }).closest('article') as HTMLElement
+    const sinDatos = tarjeta('Mercado Municipal de Cholula')
+    expect(within(sinDatos).queryByRole('list')).not.toBeInTheDocument()
+    expect(within(sinDatos).getAllByText(/sin verificar/i)).toHaveLength(1)
+    expect(sinDatos).toHaveTextContent('Datos de accesibilidad sin verificar')
+    const conDatos = tarjeta('Museo Regional de Cholula')
+    expect(within(conDatos).getByRole('list')).toHaveTextContent('Acceso sin escalones: Sí')
+    expect(within(conDatos).queryByText('Sin verificar')).not.toBeInTheDocument()
+  })
+
   it('«Sin escalones» quita lugares con escalones, sin dato o con barrera reportada', async () => {
     const { usuario } = montar('/')
     await nombresDeLugares()
